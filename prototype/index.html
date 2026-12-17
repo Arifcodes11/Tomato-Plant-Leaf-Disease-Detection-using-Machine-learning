@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tomato Disease Detection — Animated Prototype · Mohammed Arif</title>
+<meta name="description" content="Animated prototype of Mohammed Arif's 2024 academic project: MobileNetV2 tomato leaf disease detection with weather, mandi prices and Kannada SMS alerts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#fff7e8; --cream2:#ffefd2; --paper:#fffdf7; --ink:#2b1a12; --muted:#7a6252;
+  --red:#e23b2e; --red-dark:#b91f14; --green:#2e7d32; --green-dark:#1b4d2a; --leaf:#43a047;
+  --amber:#f59e0b; --line:#ecd9b8; --radius:22px;
+  --shadow:0 24px 50px -24px rgba(120,53,15,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;overflow-x:hidden}
+.kn{font-family:"Noto Sans Kannada",Inter,sans-serif}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;line-height:1.08}
+a{color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+::selection{background:#fecaca}
+
+/* ---------- banner ---------- */
+.banner{background:var(--green-dark);color:#e8f5e9;text-align:center;padding:12px 20px;font-size:14px}
+.banner b{color:#fde68a}
+.banner .pill{display:inline-block;background:var(--amber);color:#451a03;font-weight:800;font-size:11px;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:2px 10px;margin-right:8px;vertical-align:1px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:64px 0 44px;background:
+  radial-gradient(560px 320px at 88% -60px,rgba(226,59,46,.16),transparent 65%),
+  radial-gradient(520px 340px at -80px 30%,rgba(67,160,71,.18),transparent 65%),var(--cream)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--red)}
+.hero h1{font-size:clamp(42px,6.4vw,72px);font-weight:900;margin:14px 0 6px}
+.hero h1 .red{color:var(--red)} .hero h1 .green{color:var(--green)}
+.hero p.lead{font-size:clamp(16px,2vw,19px);color:var(--muted);max-width:560px;margin-top:12px}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.badge{background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:7px 15px;font-size:13px;font-weight:700}
+.badge.proto{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font:inherit;font-weight:800;font-size:15px;
+  border-radius:999px;padding:14px 26px;text-decoration:none;transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn-red{background:var(--red);color:#fff;box-shadow:0 14px 28px -12px rgba(226,59,46,.65)}
+.btn-ghost{background:transparent;color:var(--green-dark);border:2px solid var(--green)}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.hero-art{position:relative}
+.hero-art .card{background:var(--paper);border:1.5px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:26px;transform:rotate(1.6deg)}
+.hero-art .tag{position:absolute;top:-14px;right:22px;background:var(--red);color:#fff;font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:6px 14px;transform:rotate(3deg);z-index:2}
+.hero-art figcaption{text-align:center;font-size:13px;color:var(--muted);margin-top:10px;font-weight:600}
+.float{animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(1.6deg)}50%{transform:translateY(-10px) rotate(.6deg)}}
+
+/* ---------- sections ---------- */
+section{padding:56px 0}
+.sec-head{max-width:720px;margin-bottom:34px}
+.sec-head h2{font-size:clamp(30px,4.4vw,44px);font-weight:900;margin:10px 0}
+.sec-head p{color:var(--muted);font-size:16.5px}
+
+/* ---------- studio ---------- */
+.studio{background:linear-gradient(180deg,var(--cream),#fff3da 55%,var(--cream))}
+.samples{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}
+.sample{background:var(--paper);border:2px solid var(--line);border-radius:var(--radius);padding:18px 14px 14px;cursor:pointer;text-align:center;font:inherit;transition:transform .25s,border-color .25s,box-shadow .25s}
+.sample:hover{transform:translateY(-4px)}
+.sample[aria-pressed="true"]{border-color:var(--red);box-shadow:0 16px 34px -18px rgba(185,31,20,.55)}
+.sample svg{width:96px;height:96px}
+.sample b{display:block;font-size:15.5px;margin-top:8px}
+.sample span{font-size:12.5px;color:var(--muted);font-weight:600}
+.sample .sev{display:inline-block;margin-top:8px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:3px 10px}
+.sev-none{background:#dcfce7;color:#166534}.sev-mod{background:#fef3c7;color:#92400e}.sev-high{background:#fee2e2;color:#991b1b}
+
+.studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.panel{background:var(--paper);border:1.5px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:26px}
+.panel h3{font-size:23px;font-weight:800;margin-bottom:6px}
+.panel .sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+
+.stage{position:relative;background:radial-gradient(circle at 50% 42%,#fef9ec,#fdeecb);border:2px dashed #e7cf9e;border-radius:20px;min-height:300px;display:grid;place-items:center;overflow:hidden}
+.stage svg.leaf-big{width:230px;height:230px;transition:transform .4s}
+.stage img.photo{max-width:100%;max-height:320px;border-radius:14px;display:none}
+.corner{position:absolute;width:34px;height:34px;border:4px solid var(--green);opacity:0;transition:opacity .3s;z-index:3}
+.corner.tl{top:16px;left:16px;border-right:none;border-bottom:none;border-radius:10px 0 0 0}
+.corner.tr{top:16px;right:16px;border-left:none;border-bottom:none;border-radius:0 10px 0 0}
+.corner.bl{bottom:16px;left:16px;border-right:none;border-top:none;border-radius:0 0 0 10px}
+.corner.br{bottom:16px;right:16px;border-left:none;border-top:none;border-radius:0 0 10px 0}
+.stage.scanning .corner{opacity:1}
+.scanline{position:absolute;left:6%;right:6%;height:4px;border-radius:4px;top:8%;opacity:0;z-index:2;
+  background:linear-gradient(90deg,transparent,var(--red),transparent);box-shadow:0 0 18px 4px rgba(226,59,46,.45)}
+.stage.scanning .scanline{opacity:1;animation:scan 1.15s ease-in-out infinite alternate}
+@keyframes scan{from{top:9%}to{top:89%}}
+.stage-label{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(43,26,18,.85);color:#fff;font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 14px;white-space:nowrap;z-index:3}
+
+.steps{list-style:none;margin:20px 0 4px;display:grid;gap:10px}
+.steps li{display:flex;align-items:center;gap:11px;font-size:14.5px;font-weight:600;color:#b49a83;transition:color .3s}
+.steps .dot{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid #e7cf9e;display:grid;place-items:center;font-size:12px;background:#fff}
+.steps li.active{color:var(--ink)}
+.steps li.active .dot{border-color:var(--red);color:var(--red);animation:pulse 1s infinite}
+.steps li.done{color:var(--green-dark)}
+.steps li.done .dot{background:var(--green);border-color:var(--green);color:#fff;animation:none}
+@keyframes pulse{50%{transform:scale(1.18)}}
+.progress{height:10px;background:#f3e3c2;border-radius:999px;overflow:hidden;margin-top:16px}
+.progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--leaf),var(--amber),var(--red));transition:width .5s ease}
+.stage-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.upload-label{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;font-size:15px;border-radius:999px;padding:13px 24px;border:2px solid var(--green);color:var(--green-dark);transition:transform .25s}
+.upload-label:hover{transform:translateY(-2px)}
+.sim-note{font-size:12.5px;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:12px;padding:9px 13px;margin-top:14px;font-weight:600}
+
+/* result */
+.lang-toggle{display:inline-flex;background:#f3e3c2;border-radius:999px;padding:4px;margin-bottom:16px}
+.lang-toggle button{border:none;background:transparent;font:inherit;font-weight:800;font-size:13.5px;padding:7px 18px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.lang-toggle button[aria-pressed="true"]{background:var(--green-dark);color:#fff}
+.result-empty{text-align:center;color:var(--muted);padding:44px 10px}
+.result-empty .big{font-size:46px}
+#result{display:none}
+#result.show{display:block;animation:rise .55s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.result-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.result-top h3{font-size:30px}
+.conf{font-family:Fraunces,serif;font-size:34px;font-weight:900;color:var(--red)}
+.conf small{font-size:15px;color:var(--muted);font-family:Inter,sans-serif;font-weight:700}
+.bar{height:14px;background:#f3e3c2;border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;width:0;border-radius:999px;transition:width 1.1s cubic-bezier(.22,1,.36,1)}
+.summary{margin:14px 0 4px;font-size:15.5px}
+.result-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.result-cols h4{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:8px}
+.result-cols ul{list-style:none;display:grid;gap:7px;font-size:14px}
+.result-cols li{padding-left:20px;position:relative}
+.result-cols li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:900}
+.top3{margin-top:22px;border-top:1.5px dashed var(--line);padding-top:16px}
+.top3 h4{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.top3 .row{display:grid;grid-template-columns:118px 1fr 52px;align-items:center;gap:12px;font-size:13.5px;font-weight:600;margin-bottom:9px}
+.top3 .track{height:9px;background:#f3e3c2;border-radius:999px;overflow:hidden}
+.top3 .track i{display:block;height:100%;width:0;border-radius:999px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+
+/* ---------- info cards ---------- */
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;align-items:start}
+.sim-tag{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:#fef3c7;color:#92400e;border-radius:999px;padding:3px 10px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.card-head h3{font-size:21px}
+.weather-now{display:flex;align-items:center;gap:16px}
+.weather-now .temp{font-family:Fraunces,serif;font-size:56px;font-weight:900;line-height:1}
+.weather-now .icon{font-size:44px}
+.weather-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.weather-grid div{background:#fff7e8;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.weather-grid b{display:block;font-size:19px}
+.weather-grid span{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.risk{margin-top:16px;border-radius:16px;padding:13px 16px;font-weight:700;font-size:14.5px}
+.risk.high{background:#fee2e2;color:#991b1b}.risk.mod{background:#fef3c7;color:#92400e}.risk.low{background:#dcfce7;color:#166534}
+.mini-btn{margin-top:16px;background:var(--green-dark);color:#fff;border:none;font:inherit;font-weight:800;font-size:13.5px;border-radius:999px;padding:10px 20px;cursor:pointer;transition:transform .25s}
+.mini-btn:hover{transform:translateY(-2px)}
+.price-now{display:flex;align-items:baseline;gap:10px}
+.price-now .amt{font-family:Fraunces,serif;font-size:44px;font-weight:900;color:var(--green-dark)}
+.price-now .up{color:var(--green);font-weight:800}
+.chart{width:100%;height:auto;margin-top:8px}
+.chart .line{stroke-dasharray:640;stroke-dashoffset:640}
+.chart.play .line{animation:draw 1.8s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.chart .area{opacity:0;transition:opacity 1s .7s}
+.chart.play .area{opacity:1}
+.note{font-size:13.5px;color:var(--muted);margin-top:12px}
+
+/* phone */
+.phone{width:min(300px,100%);margin:0 auto;background:#1c1210;border-radius:40px;padding:12px;box-shadow:var(--shadow)}
+.phone-screen{background:#f6efe3;border-radius:30px;min-height:420px;padding:20px 16px;overflow:hidden;position:relative}
+.phone-notch{width:96px;height:20px;background:#1c1210;border-radius:0 0 14px 14px;margin:-20px auto 14px}
+.sms-head{text-align:center;font-size:12.5px;color:var(--muted);font-weight:700;margin-bottom:16px}
+.sms{background:#fff;border-radius:18px 18px 18px 5px;padding:14px 15px;font-size:13.5px;box-shadow:0 8px 20px -12px rgba(0,0,0,.35);opacity:0;transform:translateY(26px) scale(.96)}
+.sms.arrive{animation:smsIn .7s cubic-bezier(.22,1.4,.36,1) forwards}
+@keyframes smsIn{to{opacity:1;transform:none}}
+.sms .from{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--green);text-transform:uppercase;margin-bottom:5px}
+.sms .time{font-size:11px;color:#b49a83;margin-top:8px}
+.typing{display:none;gap:5px;background:#fff;width:max-content;padding:12px 16px;border-radius:18px 18px 18px 5px;margin-bottom:10px}
+.typing i{width:8px;height:8px;border-radius:50%;background:#c9a877;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{50%{opacity:.25;transform:translateY(-3px)}}
+
+/* ---------- flow ---------- */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.flow-step{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius);padding:22px 16px;text-align:center;position:relative}
+.flow-step .n{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px}
+.flow-step .ic{font-size:34px;display:block;margin:6px 0 8px}
+.flow-step b{display:block;font-size:15px}
+.flow-step span{font-size:12.5px;color:var(--muted)}
+.flow-step:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:44%;font-size:20px;font-weight:900;color:var(--amber);z-index:2}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;justify-content:center}
+.chip{background:var(--green-dark);color:#e8f5e9;font-weight:700;font-size:13.5px;border-radius:999px;padding:8px 17px}
+.chip.alt{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+
+footer{background:var(--green-dark);color:#c8e6c9;padding:44px 0;text-align:center}
+footer .serif{color:#fff;font-size:24px;font-weight:800}
+footer a{color:#fde68a;font-weight:700}
+footer p{font-size:14px;margin-top:8px}
+
+@media(max-width:920px){
+  .hero-grid,.studio-grid{grid-template-columns:1fr}
+  .samples{grid-template-columns:repeat(2,1fr)}
+  .cards{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr 1fr}
+  .flow-step:not(:last-child)::after{display:none}
+  .hero{padding-top:44px}
+}
+@media(max-width:520px){
+  .result-cols{grid-template-columns:1fr}
+  .top3 .row{grid-template-columns:96px 1fr 48px}
+  section{padding:42px 0}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
+  .chart .line{stroke-dashoffset:0}.chart .area{opacity:1}
+}
+</style>
+</head>
+<body>
+
+<div class="banner"><span class="pill">Animated prototype</span>
+  The real system runs a trained <b>MobileNetV2</b> model (TensorFlow + Flask) on your leaf photo.
+  This page simulates the full diagnosis flow with sample leaves, so you can see exactly how it works.
+</div>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Academic project · 2024</p>
+      <h1>Tomato <span class="red">Disease</span><br><span class="green">Detection</span></h1>
+      <p class="lead">A farmer photographs a tomato leaf — the system names the disease in seconds,
+        then adds live weather, mandi price alerts and an SMS in Kannada. Try the animated walkthrough below.</p>
+      <div class="badges">
+        <span class="badge proto">◆ Animated prototype — simulated results</span>
+        <span class="badge">MobileNetV2 · TensorFlow</span>
+        <span class="badge">Kannada + English</span>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-red" href="#studio">Try the diagnosis ↓</a>
+        <a class="btn btn-ghost" href="https://github.com/Arifcodes11/Tomato-Plant-Leaf-Disease-Detection-using-Machine-learning" target="_blank" rel="noopener">View source on GitHub ↗</a>
+      </div>
+    </div>
+    <figure class="hero-art">
+      <span class="tag">Prototype</span>
+      <div class="card float" id="heroLeaf" aria-hidden="true"></div>
+      <figcaption>Sample leaf — early blight spots, as the model sees them</figcaption>
+    </figure>
+  </div>
+</header>
+
+<section class="studio" id="studio">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Diagnosis studio</p>
+      <h2>Pick a leaf. Watch it get diagnosed.</h2>
+      <p>Four sample leaves, each with a different condition. In the real app this photo goes to a Flask API
+         where MobileNetV2 classifies it — here the same journey is animated with simulated results.</p>
+    </div>
+
+    <div class="samples" id="samples" role="group" aria-label="Sample leaves"></div>
+
+    <div class="studio-grid">
+      <div class="panel">
+        <h3>Leaf scanner</h3>
+        <p class="sub">Simulated inference — no image leaves your browser on this page.</p>
+        <div class="stage" id="stage">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <span class="scanline"></span>
+          <div id="stageLeaf" aria-hidden="true"></div>
+          <img class="photo" id="stagePhoto" alt="Your uploaded leaf photo preview">
+          <span class="stage-label" id="stageLabel">Early Blight sample</span>
+        </div>
+        <ol class="steps" id="steps">
+          <li><span class="dot">1</span> Uploading leaf photo</li>
+          <li><span class="dot">2</span> MobileNetV2 inference (TensorFlow)</li>
+          <li><span class="dot">3</span> Classifying disease &amp; confidence</li>
+        </ol>
+        <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+        <div class="stage-actions">
+          <button class="btn btn-red" id="diagnoseBtn" type="button">Diagnose leaf</button>
+          <label class="upload-label" for="photoInput">📷 Use my photo</label>
+          <input type="file" id="photoInput" accept="image/*" hidden>
+        </div>
+        <p class="sim-note" id="uploadNote" hidden>Your photo is previewed locally only. The diagnosis shown for it is
+          <b>simulated</b> — the real MobileNetV2 model would analyse the actual leaf.</p>
+      </div>
+
+      <div class="panel" aria-live="polite">
+        <div class="lang-toggle" role="group" aria-label="Result language">
+          <button type="button" id="langEn" aria-pressed="true">English</button>
+          <button type="button" id="langKn" aria-pressed="false" class="kn">ಕನ್ನಡ</button>
+        </div>
+        <div class="result-empty" id="resultEmpty">
+          <div class="big">🍃</div>
+          <p><b>No diagnosis yet.</b><br>Choose a sample leaf and press “Diagnose leaf”.</p>
+        </div>
+        <div id="result">
+          <p class="eyebrow" id="resultHeading">Diagnosis result · simulated</p>
+          <div class="result-top">
+            <h3 id="resultName">Early Blight</h3>
+            <span class="sev sev-mod" id="resultSev">Moderate severity</span>
+          </div>
+          <div class="conf"><span id="confNum">0</span>% <small>model confidence</small></div>
+          <div class="bar"><i id="confBar"></i></div>
+          <p class="summary" id="resultSummary"></p>
+          <div class="result-cols">
+            <div><h4>Treatment</h4><ul id="treatList"></ul></div>
+            <div><h4>Prevention</h4><ul id="preventList"></ul></div>
+          </div>
+          <div class="top3">
+            <h4>Top-3 class probabilities</h4>
+            <div id="top3Rows"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">More than a diagnosis</p>
+      <h2>Weather, mandi prices &amp; an SMS home</h2>
+      <p>The real app pairs every diagnosis with live weather and tomato market prices, then texts the farmer —
+         in Kannada — through Twilio. All three are simulated here.</p>
+    </div>
+    <div class="cards">
+      <div class="panel">
+        <div class="card-head"><h3>Field weather</h3><span class="sim-tag">Simulated</span></div>
+        <div class="weather-now">
+          <span class="icon" id="wIcon">⛈️</span>
+          <div><span class="temp" id="wTemp">28°C</span>
+          <div style="color:var(--muted);font-weight:600" id="wPlace">Bengaluru rural · humid, showers likely</div></div>
+        </div>
+        <div class="weather-grid">
+          <div><b id="wHum">78%</b><span>Humidity</span></div>
+          <div><b id="wRain">60%</b><span>Rain chance</span></div>
+          <div><b id="wWind">14 km/h</b><span>Wind</span></div>
+          <div><b id="wLeaf">Wet</b><span>Leaf wetness</span></div>
+        </div>
+        <p class="risk high" id="wRisk">⚠ Disease risk: HIGH — warm + wet leaves favour blight. Inspect plants today.</p>
+        <button class="mini-btn" id="weatherBtn" type="button">Simulate another day →</button>
+      </div>
+
+      <div class="panel">
+        <div class="card-head"><h3>Mandi price · tomato</h3><span class="sim-tag">Simulated</span></div>
+        <div class="price-now"><span class="amt">₹32</span><span style="font-weight:700;color:var(--muted)">/ kg</span><span class="up">▲ 12% this week</span></div>
+        <svg class="chart" id="priceChart" viewBox="0 0 320 150" role="img" aria-label="Simulated tomato price rising from 24 to 32 rupees per kilogram over seven days">
+          <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#43a047" stop-opacity=".35"/><stop offset="1" stop-color="#43a047" stop-opacity="0"/>
+          </linearGradient></defs>
+          <g stroke="#ecd9b8"><line x1="8" y1="38" x2="312" y2="38"/><line x1="8" y1="78" x2="312" y2="78"/><line x1="8" y1="118" x2="312" y2="118"/></g>
+          <path class="area" d="M14,112 L62,104 L110,110 L158,88 L206,80 L254,58 L306,40 L306,132 L14,132 Z" fill="url(#pg)"/>
+          <path class="line" d="M14,112 L62,104 L110,110 L158,88 L206,80 L254,58 L306,40" fill="none" stroke="#2e7d32" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="#e23b2e"><circle cx="14" cy="112" r="4.5"/><circle cx="158" cy="88" r="4.5"/><circle cx="306" cy="40" r="5.5"/></g>
+          <g font-size="11" fill="#7a6252" font-weight="700"><text x="8" y="146">Mon</text><text x="146" y="146">Thu</text><text x="288" y="146">Sun</text>
+          <text x="262" y="30" fill="#b91f14">₹32/kg</text></g>
+        </svg>
+        <p class="note">🔔 <b>Price alert:</b> in the real app, farmers set a target price and get an SMS when the mandi crosses it — so a healthy harvest is sold at the right moment.</p>
+      </div>
+
+      <div class="panel">
+        <div class="card-head"><h3>SMS alert · Twilio</h3><span class="sim-tag">Simulated</span></div>
+        <div class="phone" aria-label="Phone showing a simulated SMS alert">
+          <div class="phone-screen">
+            <div class="phone-notch"></div>
+            <p class="sms-head">Messages · Today</p>
+            <div class="typing" id="typing"><i></i><i></i><i></i></div>
+            <div class="sms" id="sms">
+              <p class="from">TomatoCare · SMS alert</p>
+              <p class="kn" id="smsKn">ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಟೊಮೆಟೊ ಎಲೆಯಲ್ಲಿ ಆರಂಭಿಕ ಬ್ಲೈಟ್ ಕಂಡುಬಂದಿದೆ (92.7%). ಬಾಧಿತ ಎಲೆಗಳನ್ನು ತೆಗೆದುಹಾಕಿ.</p>
+              <p id="smsEn" style="margin-top:6px">Hello! Early Blight detected on your tomato leaf (92.7% confidence). Remove affected leaves and spray fungicide. Mandi price today: ₹32/kg.</p>
+              <p class="time">Delivered · via Twilio</p>
+            </div>
+          </div>
+        </div>
+        <p class="note" style="text-align:center">Run a diagnosis and the alert arrives here.</p>
+        <div style="text-align:center"><button class="mini-btn" id="smsBtn" type="button">Replay SMS arrival</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-head" style="margin-left:auto;margin-right:auto;text-align:center">
+      <p class="eyebrow">Under the hood</p>
+      <h2>How the real system works</h2>
+      <p style="margin:0 auto">This page is the animated prototype. The actual 2024 academic build runs the pipeline below.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step"><span class="n">1</span><span class="ic">📷</span><b>Leaf photo</b><span>Farmer uploads a tomato leaf image in the React app</span></div>
+      <div class="flow-step"><span class="n">2</span><span class="ic">⚡</span><b>Flask API</b><span>Image is sent to the Python inference service</span></div>
+      <div class="flow-step"><span class="n">3</span><span class="ic">🧠</span><b>MobileNetV2</b><span>TensorFlow model classifies the disease + confidence</span></div>
+      <div class="flow-step"><span class="n">4</span><span class="ic">🌦️</span><b>Weather + market</b><span>Node/Express adds live weather &amp; mandi prices</span></div>
+      <div class="flow-step"><span class="n">5</span><span class="ic">💬</span><b>SMS alert</b><span>Twilio texts the result in Kannada + English</span></div>
+    </div>
+    <div class="chips">
+      <span class="chip">MobileNetV2</span><span class="chip">TensorFlow</span><span class="chip">Flask</span>
+      <span class="chip alt">React + Tailwind</span><span class="chip alt">Node.js + Express</span>
+      <span class="chip alt">Twilio SMS</span><span class="chip alt">Weather API</span><span class="chip alt">Kannada localisation</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="serif">Tomato Disease Detection</p>
+    <p>Academic project · 2024 · Mohammed Arif</p>
+    <p>Animated prototype with simulated results — the real model lives in the
+      <a href="https://github.com/Arifcodes11/Tomato-Plant-Leaf-Disease-Detection-using-Machine-learning" target="_blank" rel="noopener">GitHub repository ↗</a></p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+
+/* ---------- SVG leaf generator ---------- */
+function leafSVG(spots, hue) {
+  const spotEls = spots.map(([cx, cy, r, fill, op]) =>
+    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" opacity="${op}"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="${(r * 0.45).toFixed(1)}" fill="#5d3a12" opacity="${op}"/>`).join("");
+  return `<svg viewBox="0 0 200 200" class="leaf-big" role="img" aria-label="Illustrated tomato leaf">
+    <path d="M100 14 C158 42 176 104 100 188 C24 104 42 42 100 14 Z" fill="${hue}" stroke="#1b4d2a" stroke-width="3"/>
+    <path d="M100 24 L100 178" stroke="#1b4d2a" stroke-width="3" opacity=".55" fill="none"/>
+    ${[52, 82, 112, 142].map((y, i) =>
+      `<path d="M100 ${y} Q ${72 - i * 3} ${y + 8} ${52 - i * 2} ${y + 26}" stroke="#1b4d2a" stroke-width="2" fill="none" opacity=".45"/>
+       <path d="M100 ${y} Q ${128 + i * 3} ${y + 8} ${148 + i * 2} ${y + 26}" stroke="#1b4d2a" stroke-width="2" fill="none" opacity=".45"/>`).join("")}
+    ${spotEls}
+    <path d="M100 188 q-2 8 -8 12" stroke="#1b4d2a" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/* ---------- data ---------- */
+const SAMPLES = [
+  { id:"healthy", name:"Healthy", sub:"No disease", sev:"None", sevClass:"sev-none", conf:96.4, color:"#2e7d32",
+    hue:"#66bb6a", spots:[[70,80,5,"#a5d6a7",.7],[128,118,4,"#a5d6a7",.7]],
+    summary:"Your tomato leaf looks healthy — deep green colour, no lesions or spots. Keep doing what you are doing.",
+    summaryKn:"ನಿಮ್ಮ ಟೊಮೆಟೊ ಎಲೆ ಆರೋಗ್ಯವಾಗಿದೆ. ಯಾವುದೇ ರೋಗ ಕಂಡುಬಂದಿಲ್ಲ. ಇದೇ ರೀತಿ ಆರೈಕೆ ಮುಂದುವರಿಸಿ.",
+    treat:["No treatment needed","Continue regular watering at the base","Keep monitoring weekly"],
+    prevent:["Mulch to stop soil splash","Space plants for airflow","Rotate crops each season"],
+    top3:[["Healthy",96.4],["Leaf Mold",2.1],["Early Blight",1.5]] },
+  { id:"early", name:"Early Blight", sub:"Alternaria solani", sev:"Moderate severity", sevClass:"sev-mod", conf:92.7, color:"#d97706",
+    hue:"#7cb342", spots:[[72,78,13,"#8d5a1d",.9],[126,116,10,"#8d5a1d",.9],[96,148,8,"#a06a24",.85],[132,62,6,"#a06a24",.8]],
+    summary:"Concentric brown spots with yellow halos — classic early blight. It spreads from older leaves upward, but caught now it is very manageable.",
+    summaryKn:"ಆರಂಭಿಕ ಬ್ಲೈಟ್ ಕಂಡುಬಂದಿದೆ. ಬಾಧಿತ ಎಲೆಗಳನ್ನು ತೆಗೆದುಹಾಕಿ ಮತ್ತು ಶಿಲೀಂಧ್ರನಾಶಕ ಸಿಂಪಡಿಸಿ.",
+    treat:["Remove and destroy affected leaves","Spray chlorothalonil or mancozeb fungicide","Repeat spray after 7–10 days"],
+    prevent:["Water at the base, not overhead","Mulch to block soil splash","Rotate away from tomato/potato"],
+    top3:[["Early Blight",92.7],["Late Blight",4.6],["Leaf Mold",2.7]] },
+  { id:"late", name:"Late Blight", sub:"Phytophthora infestans", sev:"High severity", sevClass:"sev-high", conf:94.1, color:"#b91f14",
+    hue:"#558b2f", spots:[[66,70,18,"#4e3b1f",.95],[130,104,16,"#4e3b1f",.95],[92,146,13,"#5d4626",.9],[140,150,9,"#5d4626",.85],[112,52,9,"#6d5430",.85]],
+    summary:"Large water-soaked dark patches — late blight, the most destructive tomato disease. It can wipe out a crop in days in wet weather, so act today.",
+    summaryKn:"ತಡವಾದ ಬ್ಲೈಟ್ ಗಂಭೀರವಾಗಿದೆ. ತಕ್ಷಣ ಕ್ರಮ ಕೈಗೊಳ್ಳಿ ಮತ್ತು ಬಾಧಿತ ಸಸ್ಯಗಳನ್ನು ಬೇರ್ಪಡಿಸಿ.",
+    treat:["Remove badly infected plants immediately","Spray metalaxyl + mancozeb fungicide","Do not compost infected material"],
+    prevent:["Avoid overhead irrigation","Improve drainage and airflow","Use certified disease-free seed"],
+    top3:[["Late Blight",94.1],["Early Blight",3.8],["Healthy",2.1]] },
+  { id:"mold", name:"Leaf Mold", sub:"Passalora fulva", sev:"Moderate severity", sevClass:"sev-mod", conf:89.8, color:"#ca8a04",
+    hue:"#8bc34a", spots:[[74,84,11,"#c9a227",.85],[124,120,12,"#c9a227",.85],[100,150,7,"#b8912a",.8],[130,66,7,"#d4af37",.8]],
+    summary:"Pale yellow patches on top with olive mould underneath — leaf mold, driven by high humidity and still air inside the canopy.",
+    summaryKn:"ಎಲೆ ಅಚ್ಚು ಕಂಡುಬಂದಿದೆ. ಗಾಳಿಯ ಸಂಚಾರ ಹೆಚ್ಚಿಸಿ ಮತ್ತು ತೇವಾಂಶ ಕಡಿಮೆ ಮಾಡಿ.",
+    treat:["Prune lower leaves for airflow","Spray copper-based fungicide","Reduce watering frequency"],
+    prevent:["Keep humidity below 85%","Space plants wider apart","Water in the morning only"],
+    top3:[["Leaf Mold",89.8],["Early Blight",6.4],["Healthy",3.8]] },
+];
+
+let selected = SAMPLES[1];
+let uploaded = false;
+let lang = "en";
+let busy = false;
+
+/* ---------- build sample cards + hero ---------- */
+$("heroLeaf").innerHTML = leafSVG(SAMPLES[1].spots, SAMPLES[1].hue);
+$("samples").innerHTML = SAMPLES.map((s) => `
+  <button type="button" class="sample" data-id="${s.id}" aria-pressed="${s.id === selected.id}">
+    ${leafSVG(s.spots, s.hue)}
+    <b>${s.name}</b><span>${s.sub}</span><br>
+    <span class="sev ${s.sevClass}">${s.sev}</span>
+  </button>`).join("");
+
+function setStage(sample, label) {
+  $("stageLeaf").innerHTML = leafSVG(sample.spots, sample.hue);
+  $("stageLeaf").style.display = uploaded ? "none" : "block";
+  $("stagePhoto").style.display = uploaded ? "block" : "none";
+  $("stageLabel").textContent = label;
+}
+setStage(selected, selected.name + " sample");
+
+document.querySelectorAll(".sample").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (busy) return;
+    selected = SAMPLES.find((s) => s.id === btn.dataset.id);
+    uploaded = false;
+    $("uploadNote").hidden = true;
+    document.querySelectorAll(".sample").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    setStage(selected, selected.name + " sample");
+    runDiagnosis();
+  });
+});
+
+/* ---------- photo upload (local preview, simulated result) ---------- */
+$("photoInput").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  $("stagePhoto").src = url;
+  uploaded = true;
+  // Deterministic simulated pick from the file name — clearly labelled simulated.
+  let hash = 0; for (const ch of file.name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  selected = SAMPLES[hash % SAMPLES.length];
+  document.querySelectorAll(".sample").forEach((b) => b.setAttribute("aria-pressed", "false"));
+  $("uploadNote").hidden = false;
+  setStage(selected, "Your photo · simulated result");
+  runDiagnosis();
+});
+
+/* ---------- diagnosis animation ---------- */
+const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 60 : ms));
+
+async function runDiagnosis() {
+  if (busy) return;
+  busy = true;
+  const stage = $("stage"), steps = [...$("steps").children], bar = $("progressBar");
+  $("diagnoseBtn").disabled = true;
+  $("diagnoseBtn").textContent = "Diagnosing…";
+  stage.classList.add("scanning");
+  steps.forEach((li, i) => { li.className = ""; li.querySelector(".dot").textContent = String(i + 1); });
+  bar.style.width = "4%";
+  for (let i = 0; i < steps.length; i++) {
+    steps[i].className = "active";
+    bar.style.width = [34, 68, 96][i] + "%";
+    await wait(780);
+    steps[i].className = "done";
+    steps[i].querySelector(".dot").textContent = "✓";
+  }
+  bar.style.width = "100%";
+  await wait(320);
+  stage.classList.remove("scanning");
+  showResult(selected);
+  arriveSMS(selected);
+  $("diagnoseBtn").disabled = false;
+  $("diagnoseBtn").textContent = "Diagnose again";
+  busy = false;
+}
+$("diagnoseBtn").addEventListener("click", runDiagnosis);
+
+function animateCount(el, target) {
+  if (reduced) { el.textContent = target.toFixed(1); return; }
+  const t0 = performance.now(), dur = 1100;
+  (function tick(t) {
+    const p = Math.min(1, (t - t0) / dur);
+    el.textContent = (target * (1 - Math.pow(1 - p, 3))).toFixed(1);
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+
+function showResult(s) {
+  $("resultEmpty").style.display = "none";
+  const box = $("result");
+  box.classList.remove("show"); void box.offsetWidth; box.classList.add("show");
+  $("resultName").textContent = s.name;
+  const sev = $("resultSev");
+  sev.textContent = s.sev; sev.className = "sev " + s.sevClass;
+  const bar = $("confBar");
+  bar.style.background = s.color; bar.style.width = "0";
+  requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = s.conf + "%"; }));
+  animateCount($("confNum"), s.conf);
+  $("treatList").innerHTML = s.treat.map((t) => `<li>${t}</li>`).join("");
+  $("preventList").innerHTML = s.prevent.map((t) => `<li>${t}</li>`).join("");
+  $("top3Rows").innerHTML = s.top3.map(([name, pct], i) => `
+    <div class="row"><span>${name}</span>
+      <span class="track"><i data-w="${pct}" style="background:${i === 0 ? s.color : "#d8bd8a"}"></i></span>
+      <span>${pct.toFixed(1)}%</span></div>`).join("");
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelectorAll("#top3Rows .track i").forEach((el) => { el.style.width = el.dataset.w + "%"; });
+  }));
+  applyLang();
+}
+
+/* ---------- language toggle ---------- */
+function applyLang() {
+  const s = selected;
+  $("resultHeading").textContent = lang === "kn" ? "ರೋಗ ನಿರ್ಣಯ ಫಲಿತಾಂಶ · ಅನುಕರಣೆ" : "Diagnosis result · simulated";
+  $("resultHeading").classList.toggle("kn", lang === "kn");
+  const sum = $("resultSummary");
+  sum.textContent = lang === "kn" ? s.summaryKn : s.summary;
+  sum.classList.toggle("kn", lang === "kn");
+  $("langEn").setAttribute("aria-pressed", String(lang === "en"));
+  $("langKn").setAttribute("aria-pressed", String(lang === "kn"));
+}
+$("langEn").addEventListener("click", () => { lang = "en"; applyLang(); });
+$("langKn").addEventListener("click", () => { lang = "kn"; applyLang(); });
+
+/* ---------- SMS ---------- */
+const SMS_KN = {
+  healthy: "ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಟೊಮೆಟೊ ಎಲೆ ಆರೋಗ್ಯವಾಗಿದೆ. ಯಾವುದೇ ರೋಗವಿಲ್ಲ. ಉತ್ತಮ ಆರೈಕೆ ಮುಂದುವರಿಸಿ!",
+  early: "ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಟೊಮೆಟೊ ಎಲೆಯಲ್ಲಿ ಆರಂಭಿಕ ಬ್ಲೈಟ್ ಕಂಡುಬಂದಿದೆ. ಬಾಧಿತ ಎಲೆಗಳನ್ನು ತೆಗೆದುಹಾಕಿ ಮತ್ತು ಶಿಲೀಂಧ್ರನಾಶಕ ಸಿಂಪಡಿಸಿ.",
+  late: "ಎಚ್ಚರಿಕೆ! ತಡವಾದ ಬ್ಲೈಟ್ ಕಂಡುಬಂದಿದೆ. ತಕ್ಷಣ ಬಾಧಿತ ಸಸ್ಯಗಳನ್ನು ತೆಗೆದುಹಾಕಿ ಮತ್ತು ಔಷಧಿ ಸಿಂಪಡಿಸಿ.",
+  mold: "ನಮಸ್ಕಾರ! ಎಲೆ ಅಚ್ಚು ಕಂಡುಬಂದಿದೆ. ಗಾಳಿಯ ಸಂಚಾರ ಹೆಚ್ಚಿಸಿ, ತೇವಾಂಶ ಕಡಿಮೆ ಮಾಡಿ."
+};
+async function arriveSMS(s) {
+  const sms = $("sms"), typing = $("typing");
+  sms.classList.remove("arrive"); sms.style.opacity = "0";
+  typing.style.display = "flex";
+  await wait(950);
+  typing.style.display = "none";
+  $("smsKn").textContent = SMS_KN[s.id];
+  $("smsEn").textContent = s.id === "healthy"
+    ? `Hello! Your tomato leaf is healthy (${s.conf}% confidence). Mandi price today: ₹32/kg.`
+    : `Hello! ${s.name} detected on your tomato leaf (${s.conf}% confidence). ${s.treat[0]}. Mandi price today: ₹32/kg.`;
+  void sms.offsetWidth;
+  sms.classList.add("arrive");
+}
+$("smsBtn").addEventListener("click", () => arriveSMS(selected));
+
+/* ---------- weather simulator ---------- */
+const DAYS = [
+  { icon:"⛈️", temp:"28°C", place:"Bengaluru rural · humid, showers likely", hum:"78%", rain:"60%", wind:"14 km/h", leaf:"Wet",
+    risk:"high", riskText:"⚠ Disease risk: HIGH — warm + wet leaves favour blight. Inspect plants today." },
+  { icon:"🌤️", temp:"31°C", place:"Bengaluru rural · warm, partly cloudy", hum:"54%", rain:"15%", wind:"10 km/h", leaf:"Dry",
+    risk:"low", riskText:"✅ Disease risk: LOW — dry leaves, good spraying weather if needed." },
+  { icon:"🌦️", temp:"26°C", place:"Bengaluru rural · overcast, drizzle", hum:"69%", rain:"40%", wind:"8 km/h", leaf:"Damp",
+    risk:"mod", riskText:"🟡 Disease risk: MODERATE — keep airflow up and watch lower leaves." },
+];
+let dayIdx = 0;
+$("weatherBtn").addEventListener("click", () => {
+  dayIdx = (dayIdx + 1) % DAYS.length;
+  const d = DAYS[dayIdx];
+  $("wIcon").textContent = d.icon; $("wTemp").textContent = d.temp; $("wPlace").textContent = d.place;
+  $("wHum").textContent = d.hum; $("wRain").textContent = d.rain;
+  $("wWind").textContent = d.wind; $("wLeaf").textContent = d.leaf;
+  const risk = $("wRisk"); risk.className = "risk " + d.risk; risk.textContent = d.riskText;
+});
+
+/* ---------- chart plays when scrolled into view ---------- */
+const chart = $("priceChart");
+if ("IntersectionObserver" in window && !reduced) {
+  new IntersectionObserver((entries, obs) => {
+    if (entries[0].isIntersecting) { chart.classList.add("play"); obs.disconnect(); }
+  }, { threshold: 0.4 }).observe(chart);
+} else {
+  chart.classList.add("play");
+}
+</script>
+</body>
+</html>
