@@ -1,42 +1,48 @@
-# Tomato Disease Detection — Animated Prototype
+# Tomato Disease Detection — Animated 3D Prototype (v2)
 
-A single-file, animated **prototype demo** of Mohammed Arif's 2024 academic
-project, built so anyone can see how the product works without running the
-model or the backend.
+A proper single-page website recreating Mohammed Arif's 2024 academic
+project, with an interactive **Three.js 3D tomato plant** at its centre.
 
-> **Disclaimer:** This page is a simulation. The diagnosis flow, confidence
-> scores, weather, mandi prices and SMS are animated sample data — no image
-> is analysed and nothing leaves the browser. It exists to show how the real
-> system behaves, because the real output needs the trained model (and, in
-> the field, the farmer's leaf photo) to be meaningful.
+> **Why a prototype:** the real system needs its trained MobileNetV2
+> (TensorFlow) model running behind a Flask API, connected to live
+> weather, market-price and Twilio SMS services. That setup is not hosted
+> here, so a real leaf photo cannot be diagnosed on this page. Instead,
+> the site animates the full flow in 3D and shows what the output looks
+> like. **All diagnoses, confidence values, weather figures and prices
+> are illustrative sample data — not real model predictions.** No
+> accuracy figure is claimed, because the project README reports none.
 
-## What you can try
+## What's on the page
 
-- Pick one of four sample leaves — Healthy, Early Blight, Late Blight,
-  Leaf Mold — and watch the scanning / inference animation produce a
-  diagnosis with confidence, severity, treatment and prevention steps.
-- Upload your own leaf photo for a local preview (result still simulated,
-  and labelled as such).
-- Toggle the result between English and Kannada (ಕನ್ನಡ).
-- Simulated field weather with a disease-risk indicator, a mandi
-  (market) price chart with price-alert note, and a phone mockup showing
-  the Twilio SMS alert arriving in Kannada + English.
+- **Overview** — what the product does, with a system snapshot
+  (MobileNetV2/TensorFlow, Flask, React + Tailwind, Node/Express, Twilio).
+- **Prototype notice** — why there is no live demo here, stated plainly.
+- **3D demo** — a stylised Three.js tomato plant (pot, stem, branches,
+  leaves, tomatoes, soft shadows, gentle sway). Drag to rotate, scroll
+  to zoom; it slowly auto-orbits when idle. Pick a sample condition
+  (Healthy / Early Blight / Late Blight / Leaf Mold) and run the
+  diagnosis: a scan ring sweeps up the plant, affected leaves show
+  disease spots and pulse, then the sample output appears.
+- **Sample output** — diagnosis result panel (condition, severity,
+  sample class probabilities, treatment/prevention guidance) with an
+  English/ಕನ್ನಡ toggle, plus sample weather + disease-risk, mandi
+  price and Twilio SMS cards.
+- **How the real system works** — leaf photo → Flask API →
+  MobileNetV2/TensorFlow → result with weather & market price → SMS
+  alert, with the tech stack from the project README.
 
-## How the real system works
-
-1. **Leaf photo** — the farmer uploads a tomato leaf image in the
-   React + Tailwind frontend.
-2. **Flask API** — the image is sent to the Python inference service.
-3. **MobileNetV2 / TensorFlow** — the trained model classifies the disease
-   and returns a confidence score.
-4. **Weather + market** — the Node.js / Express backend adds live weather
-   updates and tomato market-price alerts.
-5. **SMS alert** — Twilio texts the diagnosis and advice to the farmer,
-   with Kannada language support.
+Typography: Inter (body/UI), Sora (headings), JetBrains Mono (small
+data labels), Noto Sans Kannada. Light, clean, professional layout;
+responsive; `prefers-reduced-motion` respected; 3D rendering pauses
+off-screen and falls back gracefully without WebGL.
 
 Real project: https://github.com/Arifcodes11/Tomato-Plant-Leaf-Disease-Detection-using-Machine-learning
 
-## Running this prototype
+## Running it
 
-Open `index.html` in any browser — it is fully self-contained
-(vanilla HTML/CSS/JS, inline SVG, Google Fonts only).
+Serve the folder over HTTP (the Three.js module loads from CDN):
+
+```bash
+python3 -m http.server 8000
+# open http://localhost:8000
+```
