@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tomato Disease Detection — Animated Prototype</title>
-<meta name="description" content="Animated 3D prototype of Mohammed Arif's academic tomato leaf disease detection system: MobileNetV2 classification, weather, market prices and SMS alerts. Sample output is illustrative.">
+<title>Tomato Disease Detection — Diagnose a Leaf in Your Browser</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#14532d">
+<meta name="description" content="Working tomato leaf disease diagnosis in the browser with TensorFlow.js, live weather risk, shareable alerts and an interactive 3D plant. Mohammed Arif academic project, 2024.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
@@ -119,16 +121,47 @@ footer a{font-weight:600;color:var(--ink);text-decoration:none}footer a:hover{te
 @media(max-width:560px){.section{padding:60px 0}.hero{padding:52px 0 44px}#stage{height:400px}.guidance{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.conf-row{grid-template-columns:112px 1fr 48px}.notice{grid-template-columns:1fr}.badge{display:none}.demo-bar .hint{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 section[id]{scroll-margin-top:92px}
+.badge-live{border-color:#bfe0c9;background:var(--green-soft);color:var(--green-dark)}.badge-live::before{background:#2e9e5b}
+.studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.dropzone{border:2px dashed #c4d2bd;border-radius:16px;background:#f7faf4;padding:26px 20px;text-align:center;transition:border-color .15s,background .15s;cursor:pointer}
+.dropzone:hover,.dropzone.drag{border-color:var(--green);background:var(--green-soft)}
+.dropzone strong{display:block;font-family:Sora,sans-serif;font-size:16px;margin-bottom:4px}
+.dropzone span{color:var(--muted);font-size:13.5px}
+.preview-wrap{position:relative;margin-top:16px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#10150f;display:none}
+.preview-wrap img,.preview-wrap video{display:block;width:100%;max-height:380px;object-fit:contain;background:#10150f}
+.crop-guide{position:absolute;inset:8% 18%;border:2px dashed rgba(255,255,255,.85);border-radius:12px;pointer-events:none}
+.crop-guide::after{content:"Keep one leaf inside the frame";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.model-status{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:13.5px;color:var(--muted);background:#f7f8f4;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.model-status .dot{width:9px;height:9px;border-radius:50%;background:#c9c9c9;flex:none}
+.model-status.loading .dot{background:#d9a521;animation:pulse 1s infinite}
+.model-status.ready .dot{background:#2e9e5b}.model-status.error .dot{background:var(--red)}
+@keyframes pulse{50%{opacity:.35}}
+.warn{border:1px solid #ecd9a8;background:#fffaf0;color:#5f5540;border-radius:12px;padding:13px 16px;font-size:14px;margin-top:16px;display:none}
+.empty-result{color:var(--muted);text-align:center;padding:34px 16px}
+.empty-result strong{display:block;font-family:Sora,sans-serif;color:var(--ink);font-size:17px;margin-bottom:6px}
+.share-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.share-grid .btn{justify-content:center}
+.history-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.hist-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.hist-card img{width:100%;height:130px;object-fit:cover;display:block}
+.hist-body{padding:14px 16px}.hist-body b{font-family:Sora,sans-serif;font-size:15px;display:block}
+.hist-body span{color:var(--muted);font-size:13px;display:block;margin-top:2px}
+.hist-del{margin-top:10px;border:0;background:none;color:var(--red-dark);font:600 13px Inter,sans-serif;cursor:pointer;padding:0}
+@media(max-width:960px){.studio-grid{grid-template-columns:1fr}.history-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.history-grid{grid-template-columns:1fr}.share-grid{grid-template-columns:1fr}}
+@media print{header,footer,.hero,.notice,#demo,#how,#history,.side-stack,.controls{display:none!important}body{background:#fff}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <header class="nav"><div class="wrap nav-in">
 <a class="brand" href="#top" aria-label="Tomato Disease Detection home">
-<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="29" r="15" fill="#d63a2f"/><ellipse cx="18" cy="23" rx="5" ry="3.4" fill="#f2a49c" opacity=".85" transform="rotate(-24 18 23)"/><path d="M24 15c-1-4 1-7 5-9M24 15c-4-3-9-3-13 0 4 2 8 2 13 0Zm0 0c4-3 9-3 13 0-4 2-8 2-13 0Z" fill="none" stroke="#1e7a46" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<img class="logo" src="favicon.svg" alt="" width="36" height="36">
 Tomato Disease Detection</a>
-<nav class="nav-links" aria-label="Page sections"><a href="#overview">Overview</a><a href="#demo">3D Demo</a><a href="#output">Output</a><a href="#how">How it works</a></nav>
-<span class="badge">Animated prototype</span>
+<nav class="nav-links" aria-label="Page sections"><a href="#diagnose">Diagnose</a><a href="#demo">Explore in 3D</a><a href="#history">History</a><a href="#how">How it works</a></nav>
+<span class="badge badge-live">Working app · runs in browser</span>
 <a class="btn btn-ghost btn-sm" href="https://github.com/Arifcodes11/Tomato-Plant-Leaf-Disease-Detection-using-Machine-learning" target="_blank" rel="noopener noreferrer">GitHub</a>
 </div></header>
 <main id="top">
@@ -136,32 +169,83 @@ Tomato Disease Detection</a>
 <div>
 <p class="eyebrow">Academic project · 2024 · Mohammed Arif</p>
 <h1>Detect tomato leaf disease <span class="accent">early</span>, before it spreads.</h1>
-<p class="lede">A farmer photographs a tomato leaf. A trained MobileNetV2 model classifies the disease, and the result arrives with weather context, market prices and an SMS alert — in English or Kannada.</p>
-<div class="hero-ctas"><a class="btn btn-red" href="#demo">Watch the 3D demo</a><a class="btn btn-ghost" href="https://github.com/Arifcodes11/Tomato-Plant-Leaf-Disease-Detection-using-Machine-learning" target="_blank" rel="noopener noreferrer">View source on GitHub</a></div>
-<div class="hero-meta"><span><i class="tick">✓</i>Leaf-image diagnosis</span><span><i class="tick">✓</i>Weather &amp; mandi prices</span><span><i class="tick">✓</i>SMS alerts via Twilio</span><span><i class="tick">✓</i>Kannada support</span></div>
+<p class="lede">Photograph a tomato leaf and get a real diagnosis right here — the model runs in your browser, no upload to a server. Result, treatment guidance, live weather risk and a shareable alert, in English or Kannada.</p>
+<div class="hero-ctas"><a class="btn btn-red" href="#diagnose">Diagnose your leaf</a><a class="btn btn-ghost" href="#demo">Explore in 3D</a><a class="btn btn-ghost" href="https://github.com/Arifcodes11/Tomato-Plant-Leaf-Disease-Detection-using-Machine-learning" target="_blank" rel="noopener noreferrer">View source on GitHub</a></div>
+<div class="hero-meta"><span><i class="tick">✓</i>Leaf-image diagnosis</span><span><i class="tick">✓</i>Live weather risk</span><span><i class="tick">✓</i>Share alert by SMS / WhatsApp</span><span><i class="tick">✓</i>Kannada support</span></div>
 </div>
 <aside class="snapshot" aria-label="System snapshot"><h3>System snapshot</h3><p class="sub">What the real project is built from.</p>
-<div class="snap-row"><span>Model</span><b>MobileNetV2 · TensorFlow</b></div>
-<div class="snap-row"><span>Model API</span><b>Flask</b></div>
-<div class="snap-row"><span>Web app</span><b>React · Tailwind CSS</b></div>
-<div class="snap-row"><span>Backend</span><b>Node.js · Express</b></div>
-<div class="snap-row"><span>Alerts</span><b>Twilio SMS</b></div>
-<div class="snap-row"><span>This page</span><b><span class="pill pill-amber">Animated recreation</span></b></div>
+<div class="snap-row"><span>Diagnosis</span><b>TensorFlow.js · in browser</b></div>
+<div class="snap-row"><span>Model</span><b>MobileNet transfer · 10 classes</b></div>
+<div class="snap-row"><span>Weather</span><b>Open-Meteo · live</b></div>
+<div class="snap-row"><span>Alerts</span><b>SMS / WhatsApp share</b></div>
+<div class="snap-row"><span>Original design</span><b>Flask API · Twilio SMS</b></div>
+<div class="snap-row"><span>This page</span><b><span class="pill" style="background:var(--green-soft);color:var(--green-dark)">Working app</span></b></div>
 </aside>
 </div></section>
 
 <section class="wrap" aria-labelledby="notice-title"><div class="notice">
 <div class="notice-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg></div>
-<div><h2 id="notice-title">Why this is an animated prototype, not a live demo</h2>
-<p>The real system needs its trained MobileNetV2 model running behind a Flask API, connected to live weather, market-price and Twilio SMS services. That setup is not hosted on this page, so a real leaf photo cannot be diagnosed here.</p>
-<p>Instead, this page recreates the experience in 3D: pick a sample condition, run the scan on the plant, and see exactly what the output looks like. <strong>Every diagnosis, confidence value, weather figure and price below is sample data for illustration — not a real model prediction.</strong></p>
+<div><h2 id="notice-title">Real diagnosis, honest limits</h2>
+<p>This page now runs a real tomato-leaf classifier in your browser with TensorFlow.js — your photo never leaves your device. Browser inference uses the open-source <strong>DHARTI tomato classifier</strong> (Apache-2.0, MobileNet transfer learning, PlantVillage-derived); Mohammed Arif's original project architecture is MobileNetV2 / TensorFlow behind a Flask API with Twilio alerts.</p>
+<p><strong>Use it as guidance, not a final verdict:</strong> clear, close-up photos of a single leaf work best. Field photos with cluttered backgrounds are harder, low-confidence results are flagged, and this does not replace advice from a local agronomist or agriculture officer.</p>
 </div></div></section>
 
-<section class="section" id="demo"><div class="wrap">
-<div class="section-head"><p class="eyebrow">Interactive 3D demo</p><h2>The diagnosis, recreated in 3D</h2>
-<p>Choose a sample leaf condition and run the scan. The ring sweeps the plant the way the model would inspect a leaf photo; affected leaves are highlighted, then the sample output appears below.</p></div>
+
+<section class="section" id="diagnose" style="padding-top:64px"><div class="wrap">
+<div class="section-head"><p class="eyebrow">Diagnosis studio</p><h2>Diagnose your leaf</h2>
+<p>Upload or photograph one tomato leaf. The model loads once, then classifies the image on your device and shows its real top-3 probabilities.</p></div>
+<div class="studio-grid">
+<article class="card">
+<div class="card-head"><h3>1 · Leaf photo</h3><span class="sample-tag" style="color:var(--green-dark);background:var(--green-soft)">On-device · private</span></div>
+<div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a tomato leaf photo">
+<strong>Drop a leaf photo here, or tap to choose</strong>
+<span>JPG or PNG · one leaf, close up, plain background works best</span>
+</div>
+<input type="file" id="fileInput" accept="image/*" hidden>
+<div class="preview-wrap" id="previewWrap">
+<img id="previewImg" alt="Your tomato leaf photo">
+<video id="cameraVideo" autoplay playsinline muted style="display:none"></video>
+<div class="crop-guide" aria-hidden="true"></div>
+</div>
+<p class="note" id="photoNote">Tip: fill the frame with a single leaf in daylight. The centre of the photo is what the model examines.</p>
+<div class="btn-row">
+<button class="btn btn-ghost btn-sm" id="cameraBtn" type="button">Use camera</button>
+<button class="btn btn-ghost btn-sm" id="captureBtn" type="button" style="display:none">Capture photo</button>
+<button class="btn btn-ghost btn-sm" id="stopCameraBtn" type="button" style="display:none">Stop camera</button>
+<button class="btn btn-red" id="diagnoseBtn" type="button" disabled style="margin-left:auto">Diagnose leaf</button>
+</div>
+<div class="model-status" id="modelStatus" aria-live="polite"><span class="dot"></span><span id="modelStatusText">Model loads on first diagnosis (a few MB, then cached by your browser).</span>
+<button class="btn btn-ghost btn-sm" id="modelRetry" type="button" style="display:none;margin-left:auto">Retry</button></div>
+</article>
+
+<article class="card" aria-live="polite">
+<div class="card-head"><h3>2 · Result</h3>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<div class="lang-toggle" role="group" aria-label="Result language">
+<button id="realLangEn" aria-pressed="true" type="button">English</button>
+<button id="realLangKn" class="kn" aria-pressed="false" type="button">ಕನ್ನಡ</button>
+</div><span class="sample-tag" style="color:var(--green-dark);background:var(--green-soft)">Real model output</span></div></div>
+<div class="empty-result" id="realEmpty"><strong>No diagnosis yet</strong>Add a leaf photo and press “Diagnose leaf”.<br>Your result, confidence and treatment guidance will appear here.</div>
+<div id="realResult" style="display:none">
+<div class="result-top"><span class="result-name" id="realName"></span><span class="severity" id="realSeverity"></span></div>
+<p class="result-summary" id="realSummary"></p>
+<div class="warn" id="lowConfWarn"><strong>Uncertain result.</strong> The model is not confident about this photo. Retake it closer, in daylight, with one leaf filling the frame — and confirm with a local agriculture expert before spraying.</div>
+<div class="conf" id="realBars" aria-label="Model class probabilities"></div>
+<p class="note">Top-3 probabilities from the model for your photo. A high score means the leaf looks like that class — it is not a guarantee.</p>
+<div class="guidance">
+<div><h4 id="realTreatTitle">Recommended action</h4><ul id="realTreat"></ul></div>
+<div><h4 id="realPrevTitle">Prevention</h4><ul id="realPrev"></ul></div>
+</div>
+</div>
+</article>
+</div>
+</div></section>
+
+<section class="section" id="demo" style="padding-top:0"><div class="wrap">
+<div class="section-head"><p class="eyebrow">Explore in 3D</p><h2>See what each condition does to the plant</h2>
+<p>A visual guide, separate from the real diagnosis above: choose a sample condition and watch the scan highlight affected leaves on the 3D plant.</p></div>
 <div class="demo-shell">
-<div class="demo-bar"><span class="title">Tomato plant — sample scan</span><span class="sample-tag">Simulated</span><span class="hint">Drag to rotate · Scroll to zoom</span></div>
+<div class="demo-bar"><span class="title">Tomato plant — visual guide</span><span class="sample-tag">Sample conditions</span><span class="hint">Drag to rotate · Scroll to zoom</span></div>
 <div class="stage-wrap">
 <div id="stage" role="img" aria-label="Interactive 3D tomato plant with green leaves and red tomatoes. Drag to rotate."></div>
 <div class="stage-fallback" id="stageFallback"><div><h3>3D view unavailable</h3><p>Your browser could not start WebGL, or the 3D library did not load.<br>The sample output below still shows how a diagnosis result looks.</p></div></div>
@@ -181,8 +265,8 @@ Tomato Disease Detection</a>
 </div></section>
 
 <section class="section" id="output" style="padding-top:0"><div class="wrap">
-<div class="section-head"><p class="eyebrow">Sample output</p><h2>What the output looks like</h2>
-<p>This is the result screen the farmer sees after a diagnosis — recreated with sample values. Run the scan above and this panel updates for the selected condition.</p></div>
+<div class="section-head"><p class="eyebrow">Sample outcomes · live weather</p><h2>Guidance, weather and alerts</h2>
+<p>Sample guidance for the 3D conditions, next to live weather for disease risk and the alert you can share after a real diagnosis.</p></div>
 <div class="output-grid">
 <article class="card" aria-live="polite">
 <div class="card-head"><h3>Diagnosis result</h3>
@@ -201,14 +285,15 @@ Tomato Disease Detection</a>
 </div>
 </article>
 <div class="side-stack">
-<article class="card"><div class="card-head"><h3>Weather &amp; disease risk</h3><span class="sample-tag">Sample</span></div>
+<article class="card"><div class="card-head"><h3>Weather &amp; disease risk</h3><span class="sample-tag" style="color:var(--green-dark);background:var(--green-soft)">Live · Open-Meteo</span></div>
 <div class="kv">
-<div><small>Temperature</small><b>27°C</b></div>
-<div><small>Humidity</small><b>78%</b></div>
-<div><small>Rain chance</small><b>40%</b></div>
+<div><small>Temperature</small><b id="wxTemp">…</b></div>
+<div><small>Humidity</small><b id="wxHum">…</b></div>
+<div><small>Rain chance</small><b id="wxRain">…</b></div>
 <div><small>Disease risk</small><b id="riskValue" style="color:var(--green-dark)">Low</b></div>
 </div>
-<p class="note" id="riskNote">Sample weather values. In the real system this card uses live weather for the farmer's location, since humid, wet conditions help leaf diseases spread.</p>
+<p class="note" id="riskNote">Loading live weather…</p>
+<div class="btn-row"><button class="btn btn-ghost btn-sm" id="wxLocate" type="button">Use my location</button><span class="note" style="margin:0" id="wxPlace"></span></div>
 </article>
 <article class="card"><div class="card-head"><h3>Mandi price alert</h3><span class="sample-tag">Sample</span></div>
 <p class="price-line">₹32 <small>/ kg · tomato, sample market</small></p>
@@ -217,42 +302,58 @@ Tomato Disease Detection</a>
 <g fill="#d63a2f"><circle cx="8" cy="72" r="4"/><circle cx="140" cy="54" r="4"/><circle cx="228" cy="40" r="4"/><circle cx="312" cy="22" r="4"/></g>
 <g font-family="Inter,sans-serif" font-size="11" fill="#5d6b60"><text x="4" y="90">Mon</text><text x="150" y="90">Thu</text><text x="292" y="90">Sun</text></g>
 </svg>
-<p class="note">Illustrative prices. The real system tracks market prices and alerts the farmer when they move.</p>
+<p class="note">Sample prices only — there is no reliable free live mandi feed, so nothing here is presented as today's rate. Check official prices on <a href="https://agmarknet.gov.in" target="_blank" rel="noopener noreferrer" style="font-weight:600;text-decoration:underline">Agmarknet</a>.</p>
 </article>
-<article class="card"><div class="card-head"><h3>SMS alert</h3><span class="sample-tag">Sample</span></div>
+<article class="card"><div class="card-head"><h3>Share the alert</h3><span class="sample-tag" style="color:var(--green-dark);background:var(--green-soft)">After diagnosis</span></div>
 <div class="phone" aria-label="Phone mockup showing a sample SMS alert">
 <div class="phone-notch"></div>
-<div class="sms"><p class="from">Tomato Care · via Twilio</p>
+<div class="sms"><p class="from">Tomato Care · alert preview</p>
 <p id="smsEn"></p>
 <p class="kn" id="smsKn"></p>
 </div></div>
-<p class="note" style="text-align:center">The farmer gets the result by SMS too — no smartphone app needed.</p>
+<div class="share-grid">
+<a class="btn btn-ghost btn-sm" id="shareSms" href="#" aria-disabled="true">Send via SMS</a>
+<a class="btn btn-ghost btn-sm" id="shareWa" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">WhatsApp</a>
+<button class="btn btn-ghost btn-sm" id="copyReport" type="button">Copy report</button>
+<button class="btn btn-ghost btn-sm" id="downloadReport" type="button">Download report</button>
+</div>
+<p class="note">Share buttons use your phone's SMS / WhatsApp with the diagnosis text filled in. The original design sends server SMS through Twilio, which needs backend credentials — browser sharing is used on this page instead. Diagnose a leaf first to enable sharing.</p>
 </article>
 </div>
 </div>
 </div></section>
 
+
+<section class="section" id="history" style="padding-top:0"><div class="wrap">
+<div class="section-head"><p class="eyebrow">On this device</p><h2>Diagnosis history</h2>
+<p>Saved only in this browser (localStorage) — photos are stored as small thumbnails and never uploaded.</p></div>
+<div id="historyEmpty" class="card empty-result"><strong>No saved diagnoses yet</strong>Your past results will appear here after you diagnose a leaf.</div>
+<div class="history-grid" id="historyGrid"></div>
+<div class="btn-row" id="historyActions" style="display:none"><button class="btn btn-ghost btn-sm" id="clearHistory" type="button">Clear all history</button></div>
+</div></section>
+
 <section class="section" id="how" style="padding-top:0"><div class="wrap">
 <div class="section-head"><p class="eyebrow">Under the hood</p><h2>How the real system works</h2>
-<p>Five steps from a leaf photo in the field to an alert on the farmer's phone.</p></div>
+<p>Five steps from a leaf photo to an alert — on this page the model runs in your browser; the original project design serves it from a Flask API.</p></div>
 <div class="steps">
-<div class="step"><span class="num">STEP 01</span><h3>Leaf photo</h3><p>The farmer uploads a photo of a tomato leaf through the React web app.</p></div>
-<div class="step"><span class="num">STEP 02</span><h3>Flask API</h3><p>The image is sent to a Flask API that serves the trained model.</p></div>
-<div class="step"><span class="num">STEP 03</span><h3>MobileNetV2</h3><p>The TensorFlow model classifies the leaf and returns the likely condition.</p></div>
-<div class="step"><span class="num">STEP 04</span><h3>Result + context</h3><p>The result is shown with live weather and current market prices.</p></div>
-<div class="step"><span class="num">STEP 05</span><h3>SMS alert</h3><p>Twilio sends the alert by SMS, with Kannada language support.</p></div>
+<div class="step"><span class="num">STEP 01</span><h3>Leaf photo</h3><p>Upload or photograph one tomato leaf, close up in daylight.</p></div>
+<div class="step"><span class="num">STEP 02</span><h3>Model loads</h3><p>TensorFlow.js downloads the classifier once and caches it in your browser.</p></div>
+<div class="step"><span class="num">STEP 03</span><h3>In-browser inference</h3><p>The MobileNet transfer model classifies the leaf on your device — the photo is never uploaded.</p></div>
+<div class="step"><span class="num">STEP 04</span><h3>Result + weather</h3><p>Top-3 probabilities, treatment guidance and live weather disease-risk.</p></div>
+<div class="step"><span class="num">STEP 05</span><h3>Share alert</h3><p>Send the result by SMS or WhatsApp, or save the report.</p></div>
 </div>
+<p class="note" style="max-width:820px;margin-top:22px"><strong>Project background:</strong> Mohammed Arif's original academic system serves a MobileNetV2 / TensorFlow model from a Flask API, with a React + Node/Express web app and Twilio SMS alerts. This page keeps that flow but runs inference in the browser using the open-source DHARTI tomato classifier (Apache-2.0, MobileNet transfer learning, PlantVillage-derived) so anyone can try it without a server. Server-sent Twilio SMS needs backend credentials, so this page shares through your own SMS/WhatsApp instead.</p>
 <div class="features">
 <div class="feature"><h3>Real-time detection</h3><p>Disease classification from a single leaf image, designed for use in the field.</p></div>
 <div class="feature"><h3>Weather &amp; prices</h3><p>Live weather updates and tomato market-price alerts alongside the diagnosis.</p></div>
 <div class="feature"><h3>Built for farmers</h3><p>SMS notifications and Kannada support, so the result is easy to act on.</p></div>
 </div>
-<div class="stack" aria-label="Tech stack"><span>React</span><span>Tailwind CSS</span><span>Node.js · Express</span><span>Flask</span><span>TensorFlow · MobileNetV2</span><span>Twilio</span></div>
+<div class="stack" aria-label="Tech stack"><span>TensorFlow.js</span><span>MobileNet</span><span>Open-Meteo</span><span>Three.js</span><span>Original: React</span><span>Original: Flask</span><span>Original: Twilio</span></div>
 </div></section>
 </main>
 <footer><div class="wrap foot">
 <span>Academic project · 2024 · Mohammed Arif</span>
-<span>Animated prototype — sample output is illustrative.</span>
+<span>Browser inference: DHARTI tomato classifier, Apache-2.0. Guidance only — confirm with a local agronomist.</span>
 <a href="https://github.com/Arifcodes11/Tomato-Plant-Leaf-Disease-Detection-using-Machine-learning" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>
 </div></footer>
 
@@ -309,7 +410,6 @@ function render(){
   $("treatList").innerHTML = d.treat.map(function(t){return "<li>"+t+"</li>";}).join("");
   $("prevList").innerHTML = d.prev.map(function(t){return "<li>"+t+"</li>";}).join("");
   $("smsEn").textContent = d.smsEn; $("smsKn").textContent = d.smsKn;
-  var risk = $("riskValue"); risk.textContent = d.risk; risk.style.color = d.riskColor;
   var bars = $("confBars"); bars.innerHTML = "";
   d.probs.forEach(function(p, i){
     var row = document.createElement("div"); row.className = "conf-row";
@@ -358,6 +458,330 @@ render();
 setTimeout(function(){
   if (!window.Tomato3D) $("stageFallback").style.display = "grid";
 }, 6000);
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var MODEL_URL="https://huggingface.co/NikhilPandeyBuilds/dharti-tomato-leaf-classifier/resolve/main/model.json";
+var TFJS_URL="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js";
+var LABELS=["Early_blight","Late_blight","Bacterial_spot","Leaf_Mold","Septoria_leaf_spot","Spider_mites Two-spotted_spider_mite","Target_Spot","Tomato_Yellow_Leaf_Curl_Virus","Tomato_mosaic_virus","healthy"];
+var INFO={
+Early_blight:{name:"Early Blight",kn:"ಆರಂಭಿಕ ಬ್ಲೈಟ್",sev:"Moderate severity",cls:"sev-mod",
+ summary:"Dark spots with concentric rings, usually starting on older lower leaves. It spreads upward in warm, humid weather if untreated.",
+ knSummary:"ವೃತ್ತಾಕಾರದ ಗುರುತುಗಳಿರುವ ಕಪ್ಪು ಚುಕ್ಕೆಗಳು, ಸಾಮಾನ್ಯವಾಗಿ ಹಳೆಯ ಕೆಳಗಿನ ಎಲೆಗಳಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ. ಚಿಕಿತ್ಸೆ ನೀಡದಿದ್ದರೆ ಮೇಲಕ್ಕೆ ಹರಡುತ್ತದೆ.",
+ treat:["Remove and destroy badly affected lower leaves.","Apply a suitable fungicide as per local agriculture guidance and label dose.","Avoid overhead watering while treating."],
+ prev:["Mulch soil so spores do not splash onto leaves.","Rotate crops; avoid tomato in the same plot every season.","Stake and prune plants for airflow."]},
+Late_blight:{name:"Late Blight",kn:"ತಡವಾದ ಬ್ಲೈಟ್",sev:"High severity",cls:"sev-high",
+ summary:"Large dark, water-soaked patches. Late blight spreads very fast in cool, humid weather — act quickly and confirm with an expert.",
+ knSummary:"ದೊಡ್ಡ ಕಪ್ಪು, ನೀರು ತುಂಬಿದಂತಹ ಗುರುತುಗಳು. ತಂಪಾದ ತೇವಾಂಶದ ವಾತಾವರಣದಲ್ಲಿ ಬೇಗ ಹರಡುತ್ತದೆ — ತಕ್ಷಣ ಕ್ರಮ ಕೈಗೊಳ್ಳಿ.",
+ treat:["Remove infected leaves/plants immediately; destroy away from the field, do not compost.","Apply a recommended fungicide promptly per label and local guidance.","Check neighbouring plants daily for new patches."],
+ prev:["Keep foliage dry; water at the base, early in the day.","Improve drainage and spacing in wet weather.","Use certified disease-free seedlings."]},
+Bacterial_spot:{name:"Bacterial Spot",kn:"ಬ್ಯಾಕ್ಟೀರಿಯಾ ಚುಕ್ಕೆ ರೋಗ",sev:"Moderate severity",cls:"sev-mod",
+ summary:"Small dark, water-soaked spots that can merge and yellow the leaf. It spreads through splashing water and handling wet plants.",
+ knSummary:"ಸಣ್ಣ ಕಪ್ಪು ಚುಕ್ಕೆಗಳು ಒಂದಾಗಿ ಎಲೆ ಹಳದಿಯಾಗಬಹುದು. ನೀರಿನ ಚಿಮ್ಮುವಿಕೆಯಿಂದ ಹರಡುತ್ತದೆ.",
+ treat:["Remove heavily spotted leaves; avoid working among wet plants.","Copper-based sprays are commonly used — follow local guidance and label dose.","Disinfect tools after pruning affected plants."],
+ prev:["Use disease-free seed and seedlings.","Avoid overhead irrigation; mulch to reduce splash.","Rotate away from tomato/pepper for a season."]},
+Leaf_Mold:{name:"Leaf Mold",kn:"ಎಲೆ ಶಿಲೀಂಧ್ರ",sev:"Moderate severity",cls:"sev-mod",
+ summary:"Pale yellow patches on the upper leaf surface, often with olive growth beneath. It thrives in warm, humid, poorly ventilated conditions.",
+ knSummary:"ಎಲೆಯ ಮೇಲೆ ತಿಳಿ ಹಳದಿ ಗುರುತುಗಳು. ಬೆಚ್ಚಗಿನ ತೇವಾಂಶದ, ಗಾಳಿಯಿಲ್ಲದ ವಾತಾವರಣದಲ್ಲಿ ಹೆಚ್ಚಾಗುತ್ತದೆ.",
+ treat:["Remove heavily affected leaves.","Improve ventilation and reduce humidity around plants.","Use a suitable fungicide if it keeps spreading, per local guidance."],
+ prev:["Space plants wider; prune lower leaves.","Water in the morning so leaves dry during the day.","Avoid wetting foliage when irrigating."]},
+Septoria_leaf_spot:{name:"Septoria Leaf Spot",kn:"ಸೆಪ್ಟೋರಿಯಾ ಎಲೆ ಚುಕ್ಕೆ",sev:"Moderate severity",cls:"sev-mod",
+ summary:"Many small round spots with grey centres and dark edges, starting on lower leaves. Heavy infection yellows and drops leaves.",
+ knSummary:"ಬೂದು ಕೇಂದ್ರ ಮತ್ತು ಕಪ್ಪು ಅಂಚಿನ ಸಣ್ಣ ವೃತ್ತಾಕಾರದ ಚುಕ್ಕೆಗಳು. ಹೆಚ್ಚಾದರೆ ಎಲೆಗಳು ಹಳದಿಯಾಗಿ ಉದುರುತ್ತವೆ.",
+ treat:["Remove infected lower leaves and fallen debris.","Apply a suitable fungicide per local guidance if spreading.","Avoid overhead watering."],
+ prev:["Mulch and stake plants off the soil.","Rotate crops and clear old tomato debris.","Space for airflow."]},
+"Spider_mites Two-spotted_spider_mite":{name:"Spider Mites",kn:"ಜೇಡ ಹುಳಗಳು",sev:"Moderate severity",cls:"sev-mod",
+ summary:"Tiny mites feed under leaves, causing pale speckling and, when severe, fine webbing. Hot, dry, dusty conditions favour them.",
+ knSummary:"ಸಣ್ಣ ಹುಳಗಳು ಎಲೆಯ ಕೆಳಗೆ ತಿಂದು ತಿಳಿ ಚುಕ್ಕೆಗಳನ್ನು ಉಂಟುಮಾಡುತ್ತವೆ. ಬಿಸಿ, ಒಣ ವಾತಾವರಣದಲ್ಲಿ ಹೆಚ್ಚಾಗುತ್ತವೆ.",
+ treat:["Spray undersides of leaves with water to knock mites off.","Use a recommended miticide or neem-based option per local guidance if numbers are high.","Remove badly infested leaves."],
+ prev:["Keep plants watered; avoid dust stress.","Check leaf undersides weekly in hot weather.","Encourage natural predators; avoid broad sprays when possible."]},
+Target_Spot:{name:"Target Spot",kn:"ಟಾರ್ಗೆಟ್ ಸ್ಪಾಟ್",sev:"Moderate severity",cls:"sev-mod",
+ summary:"Brown spots with ring-like patterns that can enlarge and merge, weakening the plant in warm, humid weather.",
+ knSummary:"ವೃತ್ತಾಕಾರದ ಮಾದರಿಯ ಕಂದು ಚುಕ್ಕೆಗಳು ದೊಡ್ಡದಾಗಿ ಒಂದಾಗಬಹುದು.",
+ treat:["Remove heavily affected leaves.","Apply a suitable fungicide per local guidance if spreading.","Avoid overhead watering."],
+ prev:["Improve spacing and airflow.","Mulch to reduce soil splash.","Rotate crops and remove old debris."]},
+Tomato_Yellow_Leaf_Curl_Virus:{name:"Yellow Leaf Curl Virus",kn:"ಹಳದಿ ಎಲೆ ಸುರುಳಿ ವೈರಸ್",sev:"High severity",cls:"sev-high",
+ summary:"Leaves curl upward, yellow at the edges and plants stunt. It is spread by whiteflies and there is no cure for an infected plant.",
+ knSummary:"ಎಲೆಗಳು ಮೇಲಕ್ಕೆ ಸುರುಳಿಯಾಗಿ ಹಳದಿಯಾಗುತ್ತವೆ, ಸಸ್ಯ ಕುಂಠಿತವಾಗುತ್ತದೆ. ಬಿಳಿ ನೊಣಗಳಿಂದ ಹರಡುತ್ತದೆ; ಸೋಂಕಿತ ಸಸ್ಯಕ್ಕೆ ಚಿಕಿತ್ಸೆ ಇಲ್ಲ.",
+ treat:["Remove and destroy infected plants to protect the rest.","Control whiteflies with traps/nets and recommended measures per local guidance.","Do not take cuttings or seed from infected plants."],
+ prev:["Use insect-proof nets in the nursery.","Choose tolerant varieties where available.","Manage weeds that host whiteflies."]},
+Tomato_mosaic_virus:{name:"Tomato Mosaic Virus",kn:"ಟೊಮೇಟೊ ಮೊಸಾಯಿಕ್ ವೈರಸ್",sev:"High severity",cls:"sev-high",
+ summary:"Mottled light/dark green mosaic patterns and distorted leaves. It spreads by touch, tools and infected seed; infected plants cannot be cured.",
+ knSummary:"ಎಲೆಗಳ ಮೇಲೆ ತಿಳಿ/ಗಾಢ ಹಸಿರು ಮೊಸಾಯಿಕ್ ಮಾದರಿ. ಸ್ಪರ್ಶ ಮತ್ತು ಉಪಕರಣಗಳಿಂದ ಹರಡುತ್ತದೆ.",
+ treat:["Remove and destroy infected plants.","Wash hands and disinfect tools after handling affected plants.","Avoid smoking/handling plants without washing hands (tobacco can carry related viruses)."],
+ prev:["Use certified virus-free seed.","Disinfect tools between plants when pruning.","Control weeds and avoid working wet, infected rows first."]},
+healthy:{name:"Healthy Leaf",kn:"ಆರೋಗ್ಯಕರ ಎಲೆ",sev:"No disease detected",cls:"sev-none",
+ summary:"The model sees a healthy-looking leaf. Keep monitoring, especially after rain or humid spells.",
+ knSummary:"ಮಾದರಿಯ ಪ್ರಕಾರ ಎಲೆ ಆರೋಗ್ಯಕರವಾಗಿದೆ. ಮಳೆಯ ನಂತರ ವಿಶೇಷವಾಗಿ ಗಮನಿಸುತ್ತಿರಿ.",
+ treat:["No spray needed based on this result.","Continue regular watering and nutrition."],
+ prev:["Inspect leaves weekly, especially after rain.","Keep spacing between plants for airflow.","Water at the base, not over the leaves."]}
+};
+var model=null, modelLoading=null, currentImage=null, lastResult=null, lang="en", stream=null;
+
+function setModelStatus(state,text){
+  var box=$("modelStatus"); box.className="model-status"+(state?" "+state:"");
+  $("modelStatusText").textContent=text;
+  $("modelRetry").style.display = state==="error" ? "" : "none";
+}
+function loadScript(src){return new Promise(function(res,rej){
+  if(window.tf){res();return}
+  var sc=document.createElement("script"); sc.src=src; sc.onload=res;
+  sc.onerror=function(){rej(new Error("Could not load TensorFlow.js from CDN"))};
+  document.head.appendChild(sc);
+});}
+function ensureModel(){
+  if(model) return Promise.resolve(model);
+  if(modelLoading) return modelLoading;
+  setModelStatus("loading","Loading model… first time downloads a few MB, then your browser caches it.");
+  modelLoading=loadScript(TFJS_URL).then(function(){
+    return window.tf.loadLayersModel(MODEL_URL);
+  }).then(function(m){
+    model=m; setModelStatus("ready","Model ready — diagnosis runs entirely on this device.");
+    return m;
+  }).catch(function(err){
+    modelLoading=null;
+    setModelStatus("error","Model could not load ("+(err&&err.message?err.message:"network error")+"). Check your connection and retry.");
+    throw err;
+  });
+  return modelLoading;
+}
+$("modelRetry").addEventListener("click",function(){ensureModel().catch(function(){})});
+
+function setPhoto(src){
+  currentImage=src;
+  var img=$("previewImg"); img.src=src; img.style.display="";
+  $("cameraVideo").style.display="none";
+  $("previewWrap").style.display="block";
+  $("diagnoseBtn").disabled=false;
+  $("photoNote").textContent="Photo ready. Keep the leaf centred — the middle square of the photo is examined.";
+}
+function handleFile(file){
+  if(!file) return;
+  if(!/^image\//.test(file.type)){$("photoNote").textContent="That file is not an image. Choose a JPG or PNG leaf photo.";return}
+  var reader=new FileReader();
+  reader.onload=function(){setPhoto(reader.result)};
+  reader.readAsDataURL(file);
+}
+var dz=$("dropzone"), fi=$("fileInput");
+dz.addEventListener("click",function(){fi.click()});
+dz.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();fi.click()}});
+fi.addEventListener("change",function(){handleFile(fi.files[0]);fi.value=""});
+["dragover","dragenter"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")})});
+dz.addEventListener("drop",function(e){handleFile(e.dataTransfer.files&&e.dataTransfer.files[0])});
+
+function stopCamera(){
+  if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+  $("captureBtn").style.display="none";$("stopCameraBtn").style.display="none";$("cameraBtn").style.display="";
+}
+$("cameraBtn").addEventListener("click",function(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    $("photoNote").textContent="Camera is not available in this browser. Upload a photo instead.";return;
+  }
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}).then(function(st){
+    stream=st; var v=$("cameraVideo"); v.srcObject=st; v.style.display="";
+    $("previewImg").style.display="none"; $("previewWrap").style.display="block";
+    $("captureBtn").style.display="";$("stopCameraBtn").style.display="";$("cameraBtn").style.display="none";
+    $("photoNote").textContent="Point the camera at one leaf, fill the frame, then capture.";
+  }).catch(function(){
+    $("photoNote").textContent="Camera permission was denied or no camera was found. Upload a photo instead.";
+  });
+});
+$("stopCameraBtn").addEventListener("click",stopCamera);
+$("captureBtn").addEventListener("click",function(){
+  var v=$("cameraVideo"); if(!v.videoWidth) return;
+  var c=document.createElement("canvas"); c.width=v.videoWidth; c.height=v.videoHeight;
+  c.getContext("2d").drawImage(v,0,0);
+  stopCamera(); setPhoto(c.toDataURL("image/jpeg",0.92));
+});
+
+function preprocess(img){
+  var size=224, side=Math.min(img.naturalWidth,img.naturalHeight);
+  var sx=(img.naturalWidth-side)/2, sy=(img.naturalHeight-side)/2;
+  var c=document.createElement("canvas"); c.width=size; c.height=size;
+  c.getContext("2d").drawImage(img,sx,sy,side,side,0,0,size,size);
+  var tf=window.tf;
+  return tf.tidy(function(){
+    return tf.browser.fromPixels(c).toFloat().div(127.5).sub(1).expandDims(0);
+  });
+}
+function thumbnail(img){
+  var c=document.createElement("canvas"); c.width=160; c.height=120;
+  var side=Math.min(img.naturalWidth,img.naturalHeight);
+  c.getContext("2d").drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,160,120);
+  return c.toDataURL("image/jpeg",0.72);
+}
+$("diagnoseBtn").addEventListener("click",function(){
+  if(!currentImage) return;
+  var btn=$("diagnoseBtn"); btn.disabled=true; btn.textContent="Diagnosing…";
+  var img=new Image();
+  img.onload=function(){
+    ensureModel().then(function(m){
+      var input=preprocess(img);
+      var out=m.predict(input);
+      var tensor=Array.isArray(out)?out[0]:out;
+      return tensor.data().then(function(data){
+        input.dispose(); tensor.dispose();
+        var probs=Array.prototype.slice.call(data).map(function(v,i){return{label:LABELS[i],p:v}});
+        probs.sort(function(a,b){return b.p-a.p});
+        showResult(probs,img);
+      });
+    }).catch(function(){
+      $("realEmpty").style.display=""; $("realResult").style.display="none";
+      $("realEmpty").innerHTML="<strong>Diagnosis could not run</strong>The model failed to load. Check your connection and use Retry above — your photo was not uploaded anywhere.";
+    }).then(function(){btn.disabled=false;btn.textContent="Diagnose again"});
+  };
+  img.onerror=function(){btn.disabled=false;btn.textContent="Diagnose leaf";
+    $("photoNote").textContent="That image could not be read. Try another photo.";};
+  img.src=currentImage;
+});
+
+function reportText(){
+  if(!lastResult) return "";
+  var d=INFO[lastResult.top.label];
+  return "Tomato Care diagnosis: "+d.name+" ("+Math.round(lastResult.top.p*100)+"% model confidence). "+
+    "Also considered: "+lastResult.probs.slice(1,3).map(function(x){return INFO[x.label].name+" "+Math.round(x.p*100)+"%"}).join(", ")+". "+
+    "Action: "+d.treat[0]+" Guidance only — confirm with a local agriculture expert. "+
+    "Diagnosed with Tomato Disease Detection (Mohammed Arif).";
+}
+function showResult(probs,img){
+  lastResult={probs:probs,top:probs[0],date:new Date()};
+  renderReal(); updateShare(); saveHistory(img);
+  $("realResult").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
+}
+function renderReal(){
+  if(!lastResult) return;
+  var top=lastResult.top, d=INFO[top.label];
+  $("realEmpty").style.display="none"; $("realResult").style.display="";
+  var name=$("realName"); name.textContent=lang==="kn"?d.kn:d.name; name.classList.toggle("kn",lang==="kn");
+  var sev=$("realSeverity"); sev.textContent=d.sev; sev.className="severity "+d.cls;
+  var sum=$("realSummary"); sum.textContent=lang==="kn"?d.knSummary:d.summary; sum.classList.toggle("kn",lang==="kn");
+  $("lowConfWarn").style.display=top.p<0.55?"block":"none";
+  $("realTreatTitle").textContent=lang==="kn"?"ಶಿಫಾರಸು ಮಾಡಿದ ಕ್ರಮ":"Recommended action";
+  $("realPrevTitle").textContent=lang==="kn"?"ತಡೆಗಟ್ಟುವಿಕೆ":"Prevention";
+  $("realTreat").innerHTML=d.treat.map(function(t){return"<li>"+t+"</li>"}).join("");
+  $("realPrev").innerHTML=d.prev.map(function(t){return"<li>"+t+"</li>"}).join("");
+  var bars=$("realBars"); bars.innerHTML="";
+  lastResult.probs.slice(0,3).forEach(function(x,i){
+    var pct=Math.round(x.p*100);
+    var row=document.createElement("div"); row.className="conf-row";
+    row.innerHTML="<span></span><div class='bar'><i class='"+(i===0?(x.label==="healthy"?"":"red"):"grey")+"'></i></div><b>"+pct+"%</b>";
+    row.querySelector("span").textContent=INFO[x.label].name;
+    bars.appendChild(row);
+    requestAnimationFrame(function(){requestAnimationFrame(function(){row.querySelector("i").style.width=pct+"%"})});
+  });
+}
+function setLang(l){
+  lang=l;
+  $("realLangEn").setAttribute("aria-pressed",l==="en"?"true":"false");
+  $("realLangKn").setAttribute("aria-pressed",l==="kn"?"true":"false");
+  renderReal();
+}
+$("realLangEn").addEventListener("click",function(){setLang("en")});
+$("realLangKn").addEventListener("click",function(){setLang("kn")});
+
+function updateShare(){
+  var text=reportText(); if(!text) return;
+  var sms=$("shareSms"), wa=$("shareWa");
+  sms.href="sms:?&body="+encodeURIComponent(text); sms.removeAttribute("aria-disabled");
+  wa.href="https://wa.me/?text="+encodeURIComponent(text); wa.removeAttribute("aria-disabled");
+  $("smsEn").textContent=text;
+  var d=INFO[lastResult.top.label];
+  $("smsKn").textContent="ಟೊಮೇಟೊ ಕೇರ್: "+d.kn+" ("+Math.round(lastResult.top.p*100)+"% ವಿಶ್ವಾಸ). ಕ್ರಮ: "+d.treat[0];
+}
+$("copyReport").addEventListener("click",function(){
+  var text=reportText(); if(!text){alert("Diagnose a leaf first.");return}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){$("copyReport").textContent="Copied ✓";
+      setTimeout(function(){$("copyReport").textContent="Copy report"},2000);});
+  }else{prompt("Copy your report:",text)}
+});
+$("downloadReport").addEventListener("click",function(){
+  var text=reportText(); if(!text){alert("Diagnose a leaf first.");return}
+  var blob=new Blob([text+"\n\nDate: "+lastResult.date.toLocaleString()+"\nModel: DHARTI tomato classifier (Apache-2.0) via TensorFlow.js\nGuidance only — confirm with a local agronomist.\n"],{type:"text/plain"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="tomato-diagnosis.txt"; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+});
+
+/* history */
+var HKEY="tomato-diagnosis-history-v1";
+function loadHistory(){try{return JSON.parse(localStorage.getItem(HKEY))||[]}catch(e){return[]}}
+function saveHistory(img){
+  var items=loadHistory();
+  items.unshift({thumb:thumbnail(img),label:lastResult.top.label,p:lastResult.top.p,date:lastResult.date.toISOString()});
+  items=items.slice(0,24);
+  try{localStorage.setItem(HKEY,JSON.stringify(items))}catch(e){}
+  renderHistory();
+}
+function renderHistory(){
+  var items=loadHistory(), grid=$("historyGrid");
+  $("historyEmpty").style.display=items.length?"none":"";
+  $("historyActions").style.display=items.length?"flex":"none";
+  grid.innerHTML="";
+  items.forEach(function(it,i){
+    var card=document.createElement("div"); card.className="hist-card";
+    var d=INFO[it.label]||{name:it.label};
+    card.innerHTML="<img alt='Diagnosed leaf thumbnail'><div class='hist-body'><b></b><span></span><button class='hist-del' type='button'>Delete</button></div>";
+    card.querySelector("img").src=it.thumb;
+    card.querySelector("b").textContent=d.name+" · "+Math.round(it.p*100)+"%";
+    card.querySelector("span").textContent=new Date(it.date).toLocaleString();
+    card.querySelector(".hist-del").addEventListener("click",function(){
+      var arr=loadHistory(); arr.splice(i,1);
+      try{localStorage.setItem(HKEY,JSON.stringify(arr))}catch(e){}
+      renderHistory();
+    });
+    grid.appendChild(card);
+  });
+}
+$("clearHistory").addEventListener("click",function(){
+  try{localStorage.removeItem(HKEY)}catch(e){} renderHistory();
+});
+renderHistory();
+
+/* live weather (Open-Meteo, no key) */
+function riskFor(hum,rain){
+  if(hum>=85||rain>=60) return["High","var(--red-dark)"];
+  if(hum>=70||rain>=35) return["Moderate","var(--amber)"];
+  return["Low","var(--green-dark)"];
+}
+function fetchWeather(lat,lon,place){
+  var url="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+
+    "&current=temperature_2m,relative_humidity_2m,precipitation&hourly=precipitation_probability&forecast_days=2&timezone=auto";
+  fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){
+    var cur=j.current||{};
+    var rain=null;
+    if(j.hourly&&j.hourly.time&&cur.time){
+      var idx=j.hourly.time.indexOf(cur.time.slice(0,13)+":00");
+      if(idx<0) idx=0;
+      rain=j.hourly.precipitation_probability[idx];
+    }
+    $("wxTemp").textContent=Math.round(cur.temperature_2m)+"°C";
+    $("wxHum").textContent=Math.round(cur.relative_humidity_2m)+"%";
+    $("wxRain").textContent=(rain==null?"—":Math.round(rain)+"%");
+    var risk=riskFor(cur.relative_humidity_2m||0,rain||0);
+    var rv=$("riskValue"); rv.textContent=risk[0]; rv.style.color=risk[1];
+    $("wxPlace").textContent=place;
+    $("riskNote").textContent="Live weather from Open-Meteo. Risk is a simple heuristic from humidity and rain chance — humid, wet conditions help leaf diseases spread. It is not a disease forecast.";
+  }).catch(function(){
+    $("wxTemp").textContent=$("wxHum").textContent=$("wxRain").textContent="—";
+    $("riskValue").textContent="Unknown";
+    $("riskNote").textContent="Live weather could not be loaded right now. Diagnosis still works — check your connection and reload for weather.";
+  });
+}
+fetchWeather(12.97,77.59,"Bengaluru (default)");
+$("wxLocate").addEventListener("click",function(){
+  if(!navigator.geolocation){$("wxPlace").textContent="Location not available in this browser.";return}
+  $("wxPlace").textContent="Locating…";
+  navigator.geolocation.getCurrentPosition(function(pos){
+    fetchWeather(pos.coords.latitude.toFixed(3),pos.coords.longitude.toFixed(3),"Your location");
+  },function(){
+    $("wxPlace").textContent="Location permission denied — showing Bengaluru.";
+  },{timeout:8000});
+});
 })();
 </script>
 
