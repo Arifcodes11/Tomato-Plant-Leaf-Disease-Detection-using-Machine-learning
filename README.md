@@ -2,6 +2,8 @@
 
 <p align="center"><a href="https://tomato-disease-detection-roan.vercel.app"><b>🟢 Live app — tomato-disease-detection-roan.vercel.app</b></a></p>
 
+<p align="center"><img src="docs/screenshots/tomato-preview.jpg" alt="Tomato Disease Detection preview" width="680"></p>
+
 Upload or photograph a tomato leaf and get a disease diagnosis **in your browser** — a TensorFlow.js MobileNet model classifies the leaf on your device across 10 classes, with treatment guidance in English and Kannada, live weather-based disease risk, and shareable alerts. The photo is never uploaded.
 
 *Academic mini project (2024) by Mohammed Arif.*
