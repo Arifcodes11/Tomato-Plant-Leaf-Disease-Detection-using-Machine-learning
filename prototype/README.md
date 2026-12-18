@@ -49,6 +49,8 @@ data labels), Noto Sans Kannada. Light, clean, professional layout;
 responsive; `prefers-reduced-motion` respected; 3D rendering pauses
 off-screen and falls back gracefully without WebGL.
 
+Live app: https://tomato-disease-detection-roan.vercel.app
+
 Real project: https://github.com/Arifcodes11/Tomato-Plant-Leaf-Disease-Detection-using-Machine-learning
 
 ## Running it
@@ -59,3 +61,7 @@ Serve the folder over HTTP (model, Three.js and weather load from CDNs):
 python3 -m http.server 8000
 # open http://localhost:8000
 ```
+
+---
+
+© 2024 Mohammed Arif. All rights reserved.
