@@ -70,6 +70,16 @@ python3 -m http.server 8000   # open http://localhost:8000
 The model, Three.js, and weather load from CDNs, so first load needs
 internet; the diagnosis itself runs on your device.
 
+## 🗂 Repository structure
+
+| Path | What it is |
+|---|---|
+| [`prototype/`](prototype/) | The live single-page app deployed on Vercel (in-browser TensorFlow.js diagnosis) |
+| [`disease/`](disease/) | Original 2024 Flask service; `model.h5` is kept because `disease/main.py` loads it |
+| [`frontend/public/`](frontend/public/) | Original React (Vite) app — note it is nested inside `frontend/public/`; left as-is so nothing breaks |
+| [`backend/`](backend/) | Original Node/Express + Twilio SMS service (see `backend/.env.example`) |
+| [`docs/`](docs/) | Screenshots |
+
 ## 👤 Author
 
 **Mohammed Arif** — Software Engineer · [@Arifcodes11](https://github.com/Arifcodes11)
